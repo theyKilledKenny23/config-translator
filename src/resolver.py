@@ -1,26 +1,17 @@
 """Модуль разрешения ссылок на константы в AST."""
 
+REF_MARKER = "ref"
+KEY_NAME = "name"
+KEY_VALUE = "value"
 _RESOLVING = object()
 
 
 def _resolve_value(value, env, visited):
-    """Рекурсивно разрешает значения, подставляя ссылки.
-
-    Args:
-        value: float, list или кортеж ("ref", имя).
-        env: словарь уже разрешённых констант.
-        visited: множество имён в текущей цепочке разрешений.
-
-    Returns:
-        Разрешённое значение (float или list).
-
-    Raises:
-        ValueError: при неопределённой или циклической ссылке.
-    """
+    """Рекурсивно разрешает значения, подставляя ссылки."""
     if isinstance(value, list):
         return [_resolve_value(v, env, visited) for v in value]
 
-    if isinstance(value, tuple) and value[0] == "ref":
+    if isinstance(value, tuple) and value[0] == REF_MARKER:
         name = value[1]
         if name in visited:
             raise ValueError(f"Циклическая ссылка: {name}")
@@ -34,14 +25,7 @@ def _resolve_value(value, env, visited):
 
 
 def resolve(ast):
-    """Разрешает все ссылки в AST и возвращает список словарей.
-
-    Args:
-        ast: список кортежей вида ("var", имя, значение) от парсера.
-
-    Returns:
-        Список словарей вида {"name": имя, "value": значение}.
-    """
+    """Разрешает все ссылки в AST и возвращает список словарей."""
     env = {}
     for decl in ast:
         env[decl[1]] = _RESOLVING
@@ -51,6 +35,6 @@ def resolve(ast):
         name = decl[1]
         resolved_val = _resolve_value(decl[2], env, set())
         env[name] = resolved_val
-        result.append({"name": name, "value": resolved_val})
+        result.append({KEY_NAME: name, KEY_VALUE: resolved_val})
 
     return result

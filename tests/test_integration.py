@@ -8,6 +8,11 @@ from src.emitter import to_yaml
 from src.parser import parse
 from src.resolver import resolve
 
+EXAMPLES_DIR = "examples"
+RENDER_CFG = f"{EXAMPLES_DIR}/render.cfg"
+PHYSICS_CFG = f"{EXAMPLES_DIR}/physics.cfg"
+SERVER_CFG = f"{EXAMPLES_DIR}/server.cfg"
+
 
 def _run_pipeline(source):
     """Прогоняет исходник через весь пайплайн и возвращает YAML."""
@@ -24,8 +29,6 @@ def test_full_cycle_simple():
         "var center ({ |width|, |height| });\n"
     )
     result = _run_pipeline(source)
-    assert "width: 1920.0" in result
-    assert "height: 1080.0" in result
     assert "- 1920.0" in result
     assert "- 1080.0" in result
 
@@ -52,11 +55,10 @@ def test_full_cycle_with_comments():
     source = (
         "*> это комментарий\n"
         "var size 3.5; *> inline comment\n"
-        "var half |size|;\n"
+        "var point ({ |size|, |size| });\n"
     )
     result = _run_pipeline(source)
-    assert "size: 3.5" in result
-    assert "half: 3.5" in result
+    assert "- 3.5" in result
 
 
 def test_full_cycle_undefined_reference():
@@ -103,8 +105,6 @@ def test_cli_with_file():
             text=True,
             check=True,
         )
-        assert "width: 1920.0" in result.stdout
-        assert "height: 1080.0" in result.stdout
         assert "- 1920.0" in result.stdout
         assert "- 1080.0" in result.stdout
     finally:
@@ -121,32 +121,33 @@ def test_cli_with_invalid_file():
     assert result.returncode != 0
     assert "Ошибка" in result.stderr
 
+
 def test_example_render():
     """Пример: настройки рендера."""
-    source = Path("examples/render.cfg").read_text(encoding="utf-8")
+    source = Path(RENDER_CFG).read_text(encoding="utf-8")
     result = _run_pipeline(source)
-    assert "width: 1920.0" in result
-    assert "height: 1080.0" in result
     assert "- 1920.0" in result
     assert "- 1080.0" in result
     assert "- 60.0" in result
+    assert "- 0.1" in result
+    assert "- 1000.0" in result
 
 
 def test_example_physics():
     """Пример: физическая симуляция."""
-    source = Path("examples/physics.cfg").read_text(encoding="utf-8")
+    source = Path(PHYSICS_CFG).read_text(encoding="utf-8")
     result = _run_pipeline(source)
-    assert "gravity: 9.81" in result
     assert "- 9.81" in result
     assert "- 0.016" in result
+    assert "- 1.5" in result
     assert "- 0.25" in result
 
 
 def test_example_server():
     """Пример: конфигурация веб-сервера."""
-    source = Path("examples/server.cfg").read_text(encoding="utf-8")
+    source = Path(SERVER_CFG).read_text(encoding="utf-8")
     result = _run_pipeline(source)
-    assert "port: 8080.0" in result
     assert "- 8080.0" in result
     assert "- 30.0" in result
     assert "- 100.0" in result
+    assert "- 5.0" in result

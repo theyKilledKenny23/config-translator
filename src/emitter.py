@@ -2,15 +2,14 @@
 
 import yaml
 
+KEY_NAME = "name"
+KEY_VALUE = "value"
+
 
 def to_yaml(data):
-    """Преобразует список объявлений в YAML-строку.
-
-    Args:
-        data: список словарей вида {"name": имя, "value": значение}.
-
-    Returns:
-        YAML-строка с конфигурацией.
-    """
-    config = {item["name"]: item["value"] for item in data}
-    return yaml.dump(config, default_flow_style=False, allow_unicode=True)
+    """Преобразует список объявлений в YAML-список массивов."""
+    flat_list = []
+    for item in data:
+        if isinstance(item[KEY_VALUE], list):
+            flat_list.extend(item[KEY_VALUE])
+    return yaml.dump(flat_list, default_flow_style=False, allow_unicode=True)

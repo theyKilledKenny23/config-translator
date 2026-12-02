@@ -41,6 +41,9 @@ run.bat examples/render.cfg
 Запуск тестов:
 pytest tests/
 
+Запуск:
+python -m src.cli examples/render.cfg
+
 ## Примеры использования
 
 Входной файл `examples/render.cfg`:
@@ -72,3 +75,4 @@ center:
 
 Каждый пример демонстрирует числа, массивы, вложенные массивы,
 подстановки констант и однострочные комментарии.
+

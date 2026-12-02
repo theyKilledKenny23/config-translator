@@ -2,6 +2,10 @@
 
 from lark import Lark, Transformer
 
+REF_MARKER = "ref"
+KEY_NAME = "name"
+KEY_VALUE = "value"
+
 
 _GRAMMAR = r"""
     start: decl*
@@ -30,7 +34,7 @@ class _TreeBuilder(Transformer):
 
     def ref(self, children):
         """Помечает подстановку |имя| для resolver."""
-        return ("ref", str(children[0]))
+        return (REF_MARKER, str(children[0]))
 
     def array(self, children):
         """Собирает элементы массива в список."""
