@@ -2,9 +2,11 @@
 
 import pytest
 from lark.exceptions import LarkError
+from src.parser import REF_MARKER
 
 from src.parser import parse
 
+EXPECTED_DECL_COUNT = 3
 
 def test_single_number_declaration():
     """Одно объявление с числом."""
@@ -71,7 +73,7 @@ def test_multiple_declarations():
         "var center ({ |width|, |height| });\n"
     )
     ast = parse(src)
-    assert len(ast) == 3
+    assert len(ast) == EXPECTED_DECL_COUNT
     assert ast[0] == ("var", "width", 1920.0)
     assert ast[2][2] == [("ref", "width"), ("ref", "height")]
 
@@ -98,3 +100,23 @@ def test_empty_input():
     """Пустой вход даёт пустой AST."""
     assert parse("") == []
     assert parse("*> только комментарий\n") == []
+
+def test_standalone_array():
+    """Массив без имени переменной."""
+    ast = parse("({ 1.0, 2.0, 3.0 });")
+    assert ast == [("value", [1.0, 2.0, 3.0])]
+
+
+def test_standalone_number():
+    """Число без имени переменной."""
+    ast = parse("3.5;")
+    assert ast == [("value", 3.5)]
+
+
+def test_standalone_reference():
+    """Ссылка без имени переменной."""
+    ast = parse("var x 1.0;\n|x|;")
+    assert ast == [
+        ("var", "x", 1.0),
+        ("value", (REF_MARKER, "x")),
+    ]

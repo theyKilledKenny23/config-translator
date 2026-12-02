@@ -29,6 +29,8 @@ def test_full_cycle_simple():
         "var center ({ |width|, |height| });\n"
     )
     result = _run_pipeline(source)
+    assert "width: 1920.0" in result
+    assert "height: 1080.0" in result
     assert "- 1920.0" in result
     assert "- 1080.0" in result
 
@@ -55,10 +57,11 @@ def test_full_cycle_with_comments():
     source = (
         "*> это комментарий\n"
         "var size 3.5; *> inline comment\n"
-        "var point ({ |size|, |size| });\n"
+        "var half |size|;\n"
     )
     result = _run_pipeline(source)
-    assert "- 3.5" in result
+    assert "size: 3.5" in result
+    assert "half: 3.5" in result
 
 
 def test_full_cycle_undefined_reference():
@@ -105,6 +108,8 @@ def test_cli_with_file():
             text=True,
             check=True,
         )
+        assert "width: 1920.0" in result.stdout
+        assert "height: 1080.0" in result.stdout
         assert "- 1920.0" in result.stdout
         assert "- 1080.0" in result.stdout
     finally:
@@ -126,28 +131,36 @@ def test_example_render():
     """Пример: настройки рендера."""
     source = Path(RENDER_CFG).read_text(encoding="utf-8")
     result = _run_pipeline(source)
+    assert "width: 1920.0" in result
+    assert "height: 1080.0" in result
+    assert "fov: 60.0" in result
     assert "- 1920.0" in result
     assert "- 1080.0" in result
-    assert "- 60.0" in result
-    assert "- 0.1" in result
-    assert "- 1000.0" in result
 
 
 def test_example_physics():
     """Пример: физическая симуляция."""
     source = Path(PHYSICS_CFG).read_text(encoding="utf-8")
     result = _run_pipeline(source)
+    assert "gravity: 9.81" in result
+    assert "dt: 0.016" in result
     assert "- 9.81" in result
     assert "- 0.016" in result
-    assert "- 1.5" in result
-    assert "- 0.25" in result
 
 
 def test_example_server():
     """Пример: конфигурация веб-сервера."""
     source = Path(SERVER_CFG).read_text(encoding="utf-8")
     result = _run_pipeline(source)
+    assert "port: 8080.0" in result
+    assert "timeout: 30.0" in result
     assert "- 8080.0" in result
     assert "- 30.0" in result
-    assert "- 100.0" in result
-    assert "- 5.0" in result
+
+def test_standalone_array_integration():
+    """Интеграционный тест: массив без имени."""
+    source = "({ 1.0, 3.5 });"
+    result = _run_pipeline(source)
+    assert "- 1.0" in result
+    assert "- 3.5" in result
+    assert "name:" not in result

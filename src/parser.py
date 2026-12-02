@@ -10,6 +10,7 @@ KEY_VALUE = "value"
 _GRAMMAR = r"""
     start: decl*
     decl: "var" NAME value ";"
+        | value ";"
     ?value: NUMBER          -> number
           | array
           | "|" NAME "|"    -> ref
@@ -25,7 +26,7 @@ _GRAMMAR = r"""
 """
 
 
-class _TreeBuilder(Transformer):
+class TreeBuilder(Transformer):
     """Трансформирует дерево Lark в Python-структуры."""
 
     def number(self, children):
@@ -41,8 +42,11 @@ class _TreeBuilder(Transformer):
         return list(children)
 
     def decl(self, children):
-        """Собирает объявление var имя значение;."""
-        return ("var", str(children[0]), children[1])
+        """Собирает объявление или просто значение."""
+        if len(children) == 2:
+            return ("var", str(children[0]), children[1])
+        else:
+            return ("value", children[0])
 
     def start(self, children):
         """Возвращает список объявлений как корень AST."""
@@ -60,4 +64,4 @@ _PARSER = build_parser()
 def parse(text):
     """Разбирает исходный текст в AST."""
     tree = _PARSER.parse(text)
-    return _TreeBuilder().transform(tree)
+    return TreeBuilder().transform(tree)

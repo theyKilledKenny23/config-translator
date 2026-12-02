@@ -28,13 +28,18 @@ def resolve(ast):
     """Разрешает все ссылки в AST и возвращает список словарей."""
     env = {}
     for decl in ast:
-        env[decl[1]] = _RESOLVING
+        if decl[0] == "var":
+            env[decl[1]] = _RESOLVING
 
     result = []
     for decl in ast:
-        name = decl[1]
-        resolved_val = _resolve_value(decl[2], env, set())
-        env[name] = resolved_val
-        result.append({KEY_NAME: name, KEY_VALUE: resolved_val})
+        if decl[0] == "var":
+            name = decl[1]
+            resolved_val = _resolve_value(decl[2], env, set())
+            env[name] = resolved_val
+            result.append({KEY_NAME: name, KEY_VALUE: resolved_val})
+        elif decl[0] == "value":
+            resolved_val = _resolve_value(decl[1], env, set())
+            result.append({KEY_VALUE: resolved_val})
 
     return result
